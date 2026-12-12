@@ -1,22 +1,41 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "nextcloud-deck-mcp"
-version = "0.1.0"
-description = "Servidor MCP para Nextcloud Deck (API REST v1.0)"
+version = "0.2.0"
+description = "MCP server for Nextcloud Deck: manage boards, stacks, cards, labels and comments from Claude and other MCP clients"
+readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Ariel Aguirre" }]
+keywords = ["mcp", "model-context-protocol", "nextcloud", "deck", "kanban", "claude"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Groupware",
+]
 dependencies = ["mcp>=1.2", "httpx>=0.27"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
+[project.urls]
+Homepage = "https://github.com/arielfernando1/nextcloud-deck-mcp"
+Issues = "https://github.com/arielfernando1/nextcloud-deck-mcp/issues"
+
 [project.scripts]
-nextcloud-deck-mcp = "server:main"
+nextcloud-deck-mcp = "nextcloud_deck_mcp.server:main"
 
-[tool.setuptools]
-py-modules = ["server", "deck_client"]
-
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+include = ["nextcloud_deck_mcp*"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+testpaths = ["tests"]

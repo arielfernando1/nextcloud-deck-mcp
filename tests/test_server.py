@@ -1,8 +1,12 @@
-"""Verifica el registro de herramientas segun las banderas de entorno."""
+"""Check which tools are registered for each environment flag."""
 
 import asyncio
 import importlib
 import sys
+
+READ_TOOLS = {
+    "list_boards", "get_board", "list_stacks", "get_card", "search_cards", "recent_activity", "list_comments",
+}
 
 
 def _tools(monkeypatch, **env):
@@ -10,21 +14,20 @@ def _tools(monkeypatch, **env):
         monkeypatch.delenv(k, raising=False)
     for k, v in env.items():
         monkeypatch.setenv(k, v)
-    sys.modules.pop("server", None)
-    srv = importlib.import_module("server")
-    return {t.name for t in asyncio.run(srv.mcp.list_tools())}
+    sys.modules.pop("nextcloud_deck_mcp.server", None)
+    server = importlib.import_module("nextcloud_deck_mcp.server")
+    return {t.name for t in asyncio.run(server.mcp.list_tools())}
 
 
-def test_por_defecto_sin_eliminar(monkeypatch):
-    t = _tools(monkeypatch)
-    assert {"listar_tableros", "crear_tarjeta", "mover_tarjeta", "comentar_tarjeta"} <= t
-    assert "eliminar_tarjeta" not in t
+def test_default_has_no_delete(monkeypatch):
+    tools = _tools(monkeypatch)
+    assert READ_TOOLS | {"create_card", "move_card", "create_label", "add_comment"} <= tools
+    assert "delete_card" not in tools
 
 
-def test_solo_lectura(monkeypatch):
-    t = _tools(monkeypatch, NC_DECK_READONLY="1", NC_DECK_ALLOW_DELETE="1")
-    assert t == {"listar_tableros", "obtener_tablero", "listar_columnas", "buscar_tarjetas", "listar_comentarios", "actividad_reciente"}
+def test_read_only(monkeypatch):
+    assert _tools(monkeypatch, NC_DECK_READONLY="1", NC_DECK_ALLOW_DELETE="1") == READ_TOOLS
 
 
-def test_eliminar_habilitado(monkeypatch):
-    assert "eliminar_tarjeta" in _tools(monkeypatch, NC_DECK_ALLOW_DELETE="1")
+def test_delete_enabled(monkeypatch):
+    assert "delete_card" in _tools(monkeypatch, NC_DECK_ALLOW_DELETE="1")
